@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Code Analyzer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: url("https://images.unsplash.com/photo-1518770660439-4636190af475") no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .chat-container {
+      background: rgba(0, 0, 0, 0.85);
+      border-radius: 15px;
+      padding: 30px;
+      width: 75%;
+      max-width: 900px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #00e6e6;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: none;
+      overflow-y: auto;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      border: none;
+      outline: none;
+      margin-bottom: 15px;
+      font-family: monospace;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #00e6e6;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #00cccc;
+    }
+
+    .results {
+      margin-top: 20px;
+    }
+
+    .box {
+      background: #1a1a1a;
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-left: 5px solid #00e6e6;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .box h2 {
+      margin: 0;
+      color: #00e6e6;
+      font-size: 18px;
+    }
+
+    .code-block {
+      background: #0d0d0d;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 14px;
+      color: #e6e6e6;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .copy-btn {
+      background: #00e6e6;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      color: #000;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #00e6e6;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <h1>AI Code Analyzer 💻</h1>
+    <form id="codeForm" method="post">
+      <textarea name="code" rows="5" placeholder="Paste your Python code here...">{{ code }}</textarea>
+      <button type="submit">Analyze Code</button>
+    </form>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing... please wait</p>
+    </div>
+
+    <div class="results">
+      {% if result_static %}
+      <div class="box">
+        <div class="box-header">
+          <h2>📊 Static Analysis</h2>
+          <button class="copy-btn" onclick="copyText('staticBlock')">Copy</button>
+        </div>
+        <div class="code-block" id="staticBlock">{{ result_static }}</div>
+      </div>
+      {% endif %}
+
+      {% if result_llm %}
+      <div class="box">
+        <div class="box-header">
+          <h2>🤖 LLM Analysis</h2>
+          <button class="copy-btn" onclick="copyText('llmBlock')">Copy</button>
+        </div>
+        <div class="code-block" id="llmBlock">{{ result_llm }}</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("codeForm");
+    const loading = document.getElementById("loading");
+
+    form.addEventListener("submit", () => {
+      loading.style.display = "block";
+    });
+
+    function copyText(blockId) {
+      const text = document.getElementById(blockId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Copied to clipboard!");
+      });
+    }
+  </script>
+</body>
+</html>
